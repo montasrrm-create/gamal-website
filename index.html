@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>روابط العملاء</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+:root {
+  --primary-color: #e50914;
+  --primary-hover: #ff2a2a;
+  --background-dark: #121212;
+  --card-background: #1e1e1e;
+  --input-background: #2a2a2a;
+  --text-color: #f5f5f5;
+  --border-radius: 10px;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+  background: var(--background-dark);
+  color: var(--text-color);
+  min-height: 100vh;
+  line-height: 1.6;
+  padding: 0;
+}
+
+.container {
+  text-align: center;
+  max-width: 900px;
+  margin: 100px auto 20px auto;
+  padding: 20px;
+}
+
+.logo {
+  max-width: 150px;
+  position: absolute;
+  top: 20px;
+  right: 20px;
+}
+
+h1 {
+  color: var(--primary-color);
+  margin-bottom: 20px;
+  font-size: 28px;
+}
+
+.controls {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+button {
+  background: var(--primary-color);
+  color: rgb(255, 255, 255);
+  padding: 12px 20px;
+  border: none;
+  border-radius: var(--border-radius);
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: 0.3s;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+button:hover {
+  background: var(--primary-hover);
+}
+
+button.secondary {
+  background: #333;
+}
+
+button.secondary:hover {
+  background: #444;
+}
+
+#linksContainer {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.link-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: var(--card-background);
+  padding: 15px;
+  border-radius: var(--border-radius);
+  flex-wrap: wrap;
+  transition: transform 0.2s;
+}
+
+.link-row:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+}
+
+.link-title {
+  flex: 1;
+  font-size: 16px;
+  color: var(--text-color);
+  text-decoration: none;
+  text-align: right;
+  word-break: break-word;
+  padding: 10px;
+}
+
+.link-title:hover {
+  color: var(--primary-color);
+}
+
+.actions {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin-right: auto;
+  flex-wrap: wrap;
+}
+
+.editInput {
+  background: var(--input-background);
+  border: 1px solid #333;
+  border-radius: 6px;
+  padding: 10px;
+  color: var(--text-color);
+  width: 100%;
+  margin-bottom: 8px;
+  font-size: 16px;
+}
+
+.status-badge {
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: bold;
+  margin: 20px;
+}
+
+.status-pending {
+  background: #ff9800;
+  color: #000;
+}
+
+.status-done {
+  background: #4caf50;
+  color: white;
+}
+
+#addBtn {
+  position: fixed;
+  bottom: 25px;
+  left: 25px;
+  background: var(--primary-color);
+  color: white;
+  border-radius: 50%;
+  width: 60px;
+  height: 60px;
+  font-size: 24px;
+  font-weight: bold;
+  display: none;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+  z-index: 100;
+}
+
+#addForm {
+  display: none;
+  position: fixed;
+  bottom: 100px;
+  left: 25px;
+  background: var(--card-background);
+  padding: 20px;
+  border-radius: var(--border-radius);
+  border: 2px solid var(--primary-color);
+  width: 300px;
+  z-index: 100;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+}
+
+#addForm input {
+  display: block;
+  margin-bottom: 15px;
+  padding: 10px;
+  width: 100%;
+  border-radius: var(--border-radius);
+  border: 1px solid #333;
+  background: var(--input-background);
+  color: var(--text-color);
+}
+
+#addForm button {
+  width: 100%;
+}
+
+.form-title {
+  margin-top: 0;
+  margin-bottom: 15px;
+  color: var(--primary-color);
+  text-align: center;
+}
+
+.close-form {
+  position: absolute;
+  top: 10px;
+  left: 15px;
+  background: none;
+  border: none;
+  color: var(--text-color);
+  font-size: 20px;
+  cursor: pointer;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 40px 20px;
+  color: #888;
+}
+
+.empty-state p {
+  margin-bottom: 20px;
+}
+
+.checkbox-container {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.checkbox-container input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  cursor: pointer;
+}
+
+.checkbox-container label {
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.loading {
+  display: inline-block;
+  width: 20px;
+  height: 20px;
+  border: 3px solid rgba(255,255,255,.3);
+  border-radius: 50%;
+  border-top-color: #fff;
+  animation: spin 1s ease-in-out infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.error-message {
+  background: #f44336;
+  color: white;
+  padding: 15px;
+  border-radius: var(--border-radius);
+  margin: 20px 0;
+  text-align: center;
+}
+
+.admin-panel {
+  background: var(--card-background);
+  padding: 15px;
+  border-radius: var(--border-radius);
+  margin-bottom: 20px;
+  border: 1px solid var(--primary-color);
+}
+
+.permission-help {
+  background: #ff9800;
+  color: black;
+  padding: 15px;
+  border-radius: var(--border-radius);
+  margin: 20px 0;
+  text-align: right;
+}
+
+.permission-help h3 {
+  margin-top: 0;
+  color: #000;
+}
+
+.permission-steps {
+  text-align: right;
+  margin-right: 20px;
+}
+
+@media (max-width: 768px) {
+  .container {
+    margin-top: 80px;
+    padding: 15px;
+  }
+  
+  .logo {
+    max-width: 120px;
+    top: 15px;
+    right: 15px;
+  }
+  
+  .link-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  
+  .actions {
+    align-self: stretch;
+    justify-content: space-between;
+    margin-right: 0;
+  }
+  
+  #addForm {
+    width: 85%;
+    left: 50%;
+    transform: translateX(-50%);
+    bottom: 80px;
+  }
+  
+  .controls {
+    flex-direction: column;
+    align-items: center;
+  }
+  
+  .controls button {
+    width: 100%;
+  }
+}
+
+@media (max-width: 480px) {
+  h1 {
+    font-size: 24px;
+  }
+  
+  button {
+    padding: 10px 15px;
+    font-size: 14px;
+  }
+  
+  .link-title {
+    font-size: 15px;
+  }
+  
+  .permission-help {
+    padding: 10px;
+  }
+  
+  .permission-steps {
+    margin-right: 10px;
+  }
+}
+</style>
+</head>
+<body>
+
+<img src="1.png" alt="شعار الشركة" class="logo" />
+<div class="container">
+  <h1>روابط العملاء</h1>
+  
+  <div id="adminPanel" class="admin-panel" style="display: none;">
+    <h3>وضع المسؤول</h3>
+    <p>أنت الآن في وضع التعديل. يمكنك إضافة، تعديل أو حذف الروابط.</p>
+    <button id="logoutBtn" class="secondary">تسجيل الخروج</button>
+  </div>
+  
+  <div id="permissionHelp" class="permission-help" style="display: none;">
+    <h3>إصلاح مشكلة الصلاحيات</h3>
+    <div class="permission-steps">
+      <p>لإصلاح خطأ PERMISSION_DENIED، يرجى اتباع الخطوات التالية:</p>
+      <ol>
+        <li>اذهب إلى <a href="https://console.firebase.google.com/" target="_blank">Firebase Console</a></li>
+        <li>اختر مشروعك "gamalwebsite"</li>
+        <li>من القائمة الجانبية، اختر "Realtime Database"</li>
+        <li>انقر على علامة التبويب "Rules"</li>
+        <li>استبدل القواعد الحالية بما يلي:</li>
+      </ol>
+      <pre>
+{
+  "rules": {
+    ".read": true,
+    ".write": true
+  }
+}
+      </pre>
+      <li>انقر على "Publish" لحفظ التغييرات</li>
+    </div>
+  </div>
+  
+  <div class="controls">
+    <button id="filterBtn">
+      <span id="filterText">إظهار قيد التقدم فقط</span>
+    </button>
+    <button id="editBtn" class="secondary">
+      <span>تفعيل التعديل</span>
+    </button>
+  </div>
+  
+  <div id="errorMessage" class="error-message" style="display: none;"></div>
+  
+  <div id="linksContainer">
+    <div class="empty-state">
+      <p>لا توجد روابط لعرضها</p>
+      <p>قم بإضافة روابط جديدة باستخدام زر الإضافة</p>
+    </div>
+  </div>
+</div>
+
+<button id="addBtn">+</button>
+<div id="addForm">
+  <button class="close-form">×</button>
+  <h3 class="form-title">إضافة رابط جديد</h3>
+  <input type="text" id="titleInput" placeholder="أدخل اسم الرابط" />
+  <input type="text" id="urlInput" placeholder="أدخل رابط URL" />
+  <button id="saveBtn">إضافة الرابط</button>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+import { getDatabase, ref, push, update, remove, onValue } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyC-7LdRq7zS9702NUwzy3picTAHnlS7E6g",
+  authDomain: "gamalwebsite.firebaseapp.com",
+  databaseURL: "https://gamalwebsite-default-rtdb.firebaseio.com",
+  projectId: "gamalwebsite",
+  storageBucket: "gamalwebsite.firebasestorage.app",
+  messagingSenderId: "938952471982",
+  appId: "1:938952471982:web:c7d63c134a65e6b042043f",
+  measurementId: "G-M3EG99FJR6"
+};
+
+// تهيئة Firebase
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+const linksRef = ref(db, 'links');
+
+let isAdmin = false;
+let showAll = true;
+let linksData = {};
+let isUpdating = {};
+const container = document.getElementById("linksContainer");
+const addBtn = document.getElementById("addBtn");
+const filterBtn = document.getElementById("filterBtn");
+const filterText = document.getElementById("filterText");
+const errorMessage = document.getElementById("errorMessage");
+const adminPanel = document.getElementById("adminPanel");
+const permissionHelp = document.getElementById("permissionHelp");
+
+// دالة لعرض الخطأ
+function showError(message) {
+  errorMessage.textContent = message;
+  errorMessage.style.display = 'block';
+  
+  // عرض مساعدة الصلاحيات إذا كان الخطأ متعلقًا بالصلاحيات
+  if (message.includes("PERMISSION_DENIED") || message.includes("صلاحيات")) {
+    permissionHelp.style.display = 'block';
+  }
+  
+  setTimeout(() => {
+    errorMessage.style.display = 'none';
+  }, 10000);
+}
+
+// إخفاء مساعدة الصلاحيات عند النقر خارجها
+document.addEventListener('click', (e) => {
+  if (!permissionHelp.contains(e.target) && e.target.id !== 'editBtn') {
+    permissionHelp.style.display = 'none';
+  }
+});
+
+// دالة لتسجيل الدخول كمسؤول
+function authenticateAdmin() {
+  const password = prompt("أدخل كلمة مرور المسؤول:");
+  if(password === "01024531452"){
+    isAdmin = true;
+    addBtn.style.display = "block";
+    adminPanel.style.display = "block";
+    renderLinks();
+    document.getElementById("editBtn").innerHTML = "<span>تعطيل التعديل</span>";
+    return true;
+  } else {
+    alert("كلمة المرور غير صحيحة!");
+    return false;
+  }
+}
+
+// دالة لتسجيل الخروج كمسؤول
+function deactivateAdmin() {
+  isAdmin = false;
+  addBtn.style.display = "none";
+  adminPanel.style.display = "none";
+  permissionHelp.style.display = "none";
+  document.getElementById("addForm").style.display = "none";
+  renderLinks();
+  document.getElementById("editBtn").innerHTML = "<span>تفعيل التعديل</span>";
+}
+
+// عرض الروابط
+function renderLinks() {
+  container.innerHTML = "";
+  
+  if (Object.keys(linksData).length === 0) {
+    container.innerHTML = `
+      <div class="empty-state">
+        <p>لا توجد روابط لعرضها</p>
+        <p>قم بإضافة روابط جديدة باستخدام زر الإضافة</p>
+      </div>
+    `;
+    return;
+  }
+  
+  let hasVisibleLinks = false;
+  
+  for (const key in linksData) {
+    const link = linksData[key];
+    
+    if (!showAll && link.status === "done") continue;
+    
+    hasVisibleLinks = true;
+    const row = document.createElement("div");
+    row.className = "link-row";
+    row.id = `link-${key}`;
+    
+    // حالة الرابط
+    const statusBadge = document.createElement("span");
+    statusBadge.className = `status-badge status-${link.status || 'pending'}`;
+    statusBadge.textContent = link.status === "done" ? "مكتمل" : "قيد التقدم";
+    
+    if (isAdmin) {
+      // وضع التعديل للمسؤول
+      const editContainer = document.createElement("div");
+      editContainer.style.width = "100%";
+      
+      const inputTitle = document.createElement("input");
+      inputTitle.value = link.title || "";
+      inputTitle.className = "editInput";
+      inputTitle.placeholder = "اسم الرابط";
+      inputTitle.addEventListener("change", () => {
+        updateLink(key, { title: inputTitle.value });
+      });
+      
+      const inputUrl = document.createElement("input");
+      inputUrl.value = link.url || "";
+      inputUrl.className = "editInput";
+      inputUrl.placeholder = "رابط URL";
+      inputUrl.addEventListener("change", () => {
+        updateLink(key, { url: inputUrl.value });
+      });
+      
+      editContainer.appendChild(inputTitle);
+      editContainer.appendChild(inputUrl);
+      row.appendChild(editContainer);
+    } else {
+      // وضع العرض العادي
+      const linkBtn = document.createElement("a");
+      linkBtn.href = link.url || "#";
+      linkBtn.target = "_blank";
+      linkBtn.rel = "noopener noreferrer";
+      linkBtn.className = "link-title";
+      linkBtn.textContent = link.title || "رابط بدون عنوان";
+      row.appendChild(linkBtn);
+    }
+    
+    row.appendChild(statusBadge);
+    
+    const actions = document.createElement("div");
+    actions.className = "actions";
+    
+    // خانة الاختيار لتغيير الحالة
+    const checkboxContainer = document.createElement("div");
+    checkboxContainer.className = "checkbox-container";
+    
+    const chk = document.createElement("input");
+    chk.type = "checkbox";
+    chk.id = `checkbox-${key}`;
+    chk.checked = link.status === "done";
+    chk.disabled = !isAdmin || isUpdating[key];
+    chk.title = isAdmin ? "تغيير حالة الرابط" : "يجب تفعيل وضع التعديل لتغيير الحالة";
+    chk.addEventListener("change", () => {
+      if (!isAdmin) return;
+      const newStatus = chk.checked ? "done" : "pending";
+      updateLink(key, { status: newStatus });
+    });
+    
+    const label = document.createElement("label");
+    label.htmlFor = `checkbox-${key}`;
+    label.textContent = "مكتمل";
+    
+    if (isUpdating[key]) {
+      const loading = document.createElement("span");
+      loading.className = "loading";
+      label.appendChild(loading);
+    }
+    
+    checkboxContainer.appendChild(chk);
+    checkboxContainer.appendChild(label);
+    
+    // زر الحذف
+    const delBtn = document.createElement("button");
+    delBtn.textContent = isUpdating[key] ? "جاري الحذف..." : "حذف";
+    delBtn.className = "secondary";
+    delBtn.disabled = isUpdating[key];
+    delBtn.style.display = isAdmin ? "block" : "none";
+    delBtn.addEventListener("click", () => {
+      if (!isAdmin) return;
+      if (confirm("هل أنت متأكد من أنك تريد حذف هذا الرابط؟")) {
+        deleteLink(key);
+      }
+    });
+    
+    actions.appendChild(checkboxContainer);
+    actions.appendChild(delBtn);
+    row.appendChild(actions);
+    
+    container.appendChild(row);
+  }
+  
+  if (!hasVisibleLinks) {
+    container.innerHTML = `
+      <div class="empty-state">
+        <p>لا توجد روابط ${showAll ? "" : "قيد التقدم"} لعرضها</p>
+      </div>
+    `;
+  }
+}
+
+// تحديث رابط مع إدارة حالة التحميل
+function updateLink(key, updates) {
+  isUpdating[key] = true;
+  renderLinks();
+  
+  update(ref(db, `links/${key}`), updates)
+    .then(() => {
+      linksData[key] = { ...linksData[key], ...updates };
+    })
+    .catch((error) => {
+      console.error("Error updating link:", error);
+      if (error.code === 'PERMISSION_DENIED') {
+        showError("خطأ في الأذونات: ليس لديك صلاحية للتعديل. يرجى اتباع التعليمات في قسم 'إصلاح مشكلة الصلاحيات'");
+      } else {
+        showError("حدث خطأ أثناء التحديث: " + error.message);
+      }
+    })
+    .finally(() => {
+      delete isUpdating[key];
+      renderLinks();
+    });
+}
+
+// حذف رابط مع إدارة حالة التحميل
+function deleteLink(key) {
+  isUpdating[key] = true;
+  renderLinks();
+  
+  remove(ref(db, `links/${key}`))
+    .then(() => {
+      delete linksData[key];
+    })
+    .catch((error) => {
+      console.error("Error deleting link:", error);
+      if (error.code === 'PERMISSION_DENIED') {
+        showError("خطأ في الأذونات: ليس لديك صلاحية للحذف. يرجى اتباع التعليمات في قسم 'إصلاح مشكلة الصلاحيات'");
+      } else {
+        showError("حدث خطأ أثناء الحذف: " + error.message);
+      }
+    })
+    .finally(() => {
+      delete isUpdating[key];
+      renderLinks();
+    });
+}
+
+// التبديل بين عرض جميع الروابط وعرض القيد التقدم فقط
+filterBtn.addEventListener("click", () => {
+  showAll = !showAll;
+  filterText.textContent = showAll ? "إظهار قيد التقدم فقط" : "إظهار جميع الروابط";
+  renderLinks();
+});
+
+// تفعيل/تعطيل وضع التعديل
+document.getElementById("editBtn").addEventListener("click", () => {
+  if (isAdmin) {
+    deactivateAdmin();
+  } else {
+    authenticateAdmin();
+  }
+});
+
+// تسجيل الخروج
+document.getElementById("logoutBtn").addEventListener("click", deactivateAdmin);
+
+// فتح وإغلاق نموذج الإضافة
+addBtn.addEventListener("click", () => {
+  const form = document.getElementById("addForm");
+  form.style.display = form.style.display === "block" ? "none" : "block";
+});
+
+document.querySelector(".close-form").addEventListener("click", () => {
+  document.getElementById("addForm").style.display = "none";
+});
+
+// إضافة رابط جديد
+document.getElementById("saveBtn").addEventListener("click", () => {
+  if (!isAdmin) return;
+  
+  const title = document.getElementById("titleInput").value.trim();
+  const url = document.getElementById("urlInput").value.trim();
+  
+  if (!title) {
+    showError("يرجى إدخال اسم للرابط");
+    return;
+  }
+  
+  if (!url) {
+    showError("يرجى إدخال رابط URL");
+    return;
+  }
+  
+  const formattedUrl = url.startsWith('http') ? url : `https://${url}`;
+  
+  const newLinkRef = push(linksRef);
+  const newLinkKey = newLinkRef.key;
+  
+  const newLinkData = {
+    title: title,
+    url: formattedUrl,
+    status: "pending",
+    createdAt: new Date().toISOString()
+  };
+  
+  linksData[newLinkKey] = newLinkData;
+  renderLinks();
+  
+  update(newLinkRef, newLinkData)
+    .then(() => {
+      document.getElementById("titleInput").value = "";
+      document.getElementById("urlInput").value = "";
+      document.getElementById("addForm").style.display = "none";
+    })
+    .catch((error) => {
+      console.error("Error adding link:", error);
+      if (error.code === 'PERMISSION_DENIED') {
+        showError("خطأ في الأذونات: ليس لديك صلاحية للإضافة. يرجى اتباع التعليمات في قسم 'إصلاح مشكلة الصلاحيات'");
+      } else {
+        showError("حدث خطأ أثناء الإضافة: " + error.message);
+      }
+      delete linksData[newLinkKey];
+      renderLinks();
+    });
+});
+
+// تحميل البيانات من Firebase وتخزينها محليًا
+onValue(linksRef, (snapshot) => {
+  if (snapshot.exists()) {
+    linksData = snapshot.val();
+  } else {
+    linksData = {};
+  }
+  renderLinks();
+}, (error) => {
+  console.error("Error reading data:", error);
+  if (error.code === 'PERMISSION_DENIED') {
+    showError("خطأ في الأذونات: ليس لديك صلاحية للقراءة. يرجى اتباع التعليمات في قسم 'إصلاح مشكلة الصلاحيات'");
+  } else {
+    showError("حدث خطأ في تحميل البيانات. يرجى التحقق من اتصال الإنترنت.");
+  }
+});
+
+// تحميل البيانات الأولية
+renderLinks();
+</script>
+</body>
+</html>
